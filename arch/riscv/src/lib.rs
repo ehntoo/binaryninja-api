@@ -1377,7 +1377,7 @@ impl<D: RiscVDisassembler> Architecture for RiscVArch<D> {
                     LowLevelILMutableFunction::NO_INPUTS,
                 )
                 .append(),
-            Op::Fence(i) => il
+            Op::Fence(i) | Op::FenceI(i) => il
                 .intrinsic(
                     LowLevelILMutableFunction::NO_OUTPUTS,
                     RiscVIntrinsic::<D>::from(Intrinsic::Fence),
