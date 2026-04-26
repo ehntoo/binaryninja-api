@@ -593,18 +593,18 @@ impl<D: RiscVDisassembler> architecture::Intrinsic for RiscVIntrinsic<D> {
                 vec![
                     NameAndType::new(
                         "dst",
-                        &Type::int(<D::RegFile as RegFile>::Int::width(), false),
-                        min_confidence(),
+                        Conf::new(Type::int(<D::RegFile as RegFile>::Int::width(), false),
+                        MIN_CONFIDENCE),
                     ),
                     NameAndType::new(
                         "src",
-                        &Type::int(<D::RegFile as RegFile>::Int::width(), false),
-                        min_confidence(),
+                        Conf::new(Type::int(<D::RegFile as RegFile>::Int::width(), false),
+                        MIN_CONFIDENCE),
                     ),
                     NameAndType::new(
                         "count",
-                        &Type::int(<D::RegFile as RegFile>::Int::width(), false),
-                        min_confidence(),
+                        Conf::new(Type::int(<D::RegFile as RegFile>::Int::width(), false),
+                        MIN_CONFIDENCE),
                     ),
                 ]
             }
@@ -655,11 +655,11 @@ impl<D: RiscVDisassembler> architecture::Intrinsic for RiscVIntrinsic<D> {
                 vec![
                     Conf::new(
                         Type::int(<D::RegFile as RegFile>::Int::width(), false),
-                        min_confidence(),
+                        MIN_CONFIDENCE,
                     ),
                     Conf::new(
                         Type::int(<D::RegFile as RegFile>::Int::width(), false),
-                        min_confidence(),
+                        MIN_CONFIDENCE,
                     ),
                 ]
             }
@@ -1435,7 +1435,7 @@ impl<D: RiscVDisassembler> Architecture for RiscVArch<D> {
                 let count_expr = il.sub(4, rs1, rs2).build();
                 il.intrinsic(
                     [rd, rs2],
-                    Intrinsic::Mcpy,
+                    RiscVIntrinsic::<D>::from(Intrinsic::Mcpy),
                     [il.reg(4, rd), il.reg(4, rs2), count_expr],
                 )
                 .append();
@@ -2072,9 +2072,9 @@ impl<D: RiscVDisassembler> Architecture for RiscVArch<D> {
                 let rs1 = Register::from(r.rs1());
                 let rs2 = Register::from(r.rs2());
 
-                let mut t = Label::new();
-                let mut f = Label::new();
-                let mut done = Label::new();
+                let mut t = LowLevelILLabel::new();
+                let mut f = LowLevelILLabel::new();
+                let mut done = LowLevelILLabel::new();
 
                 let cmp = match op {
                     Op::Max(..) => il.cmp_sgt(max_width, rs1, rs2),
@@ -2084,11 +2084,11 @@ impl<D: RiscVDisassembler> Architecture for RiscVArch<D> {
                     _ => return None,
                 };
 
-                il.if_expr(cmp, &t, &f).append();
+                il.if_expr(cmp, &mut t, &mut f).append();
 
                 il.mark_label(&mut t);
                 il.set_reg(max_width, rd, rs1).append();
-                il.goto(&done).append();
+                il.goto(&mut done).append();
 
                 il.mark_label(&mut f);
                 il.set_reg(max_width, rd, rs2).append();
